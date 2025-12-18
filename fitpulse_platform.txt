@@ -1,0 +1,398 @@
+
+SAKTHI MURUGAN A 717824F346
+11:43 AM (34 minutes ago)
+to me
+
+-- Create Users Table
+CREATE TABLE Users (
+    user_id INT PRIMARY KEY,
+    username VARCHAR(50) UNIQUE NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    birthdate DATE,
+    city VARCHAR(50),
+    trainer_id INT
+);
+
+-- Create Trainers Table
+CREATE TABLE Trainers (
+    trainer_id INT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    specialty VARCHAR(100)
+);
+
+-- Create Subscriptions Table
+CREATE TABLE Subscriptions (
+    subscription_id INT PRIMARY KEY,
+    user_id INT UNIQUE,
+    tier VARCHAR(20) CHECK (tier IN ('Free', 'Premium', 'Pro')),
+    start_date DATE NOT NULL,
+    end_date DATE NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES Users(user_id)
+);
+
+-- Create Devices Table
+CREATE TABLE Devices (
+    device_id INT PRIMARY KEY,
+    user_id INT,
+    device_type VARCHAR(50),
+    last_sync_date TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES Users(user_id)
+);
+
+-- Create Workouts Table
+CREATE TABLE Workouts (
+    workout_id INT PRIMARY KEY,
+    trainer_id INT,
+    workout_name VARCHAR(100) NOT NULL,
+    description TEXT,
+    difficulty_level INT CHECK (difficulty_level BETWEEN 1 AND 5),
+    FOREIGN KEY (trainer_id) REFERENCES Trainers(trainer_id)
+);
+
+-- Create WorkoutSessions Table
+CREATE TABLE WorkoutSessions (
+    session_id INT PRIMARY KEY,
+    user_id INT,
+    workout_id INT,
+    session_date DATE NOT NULL,
+    duration_minutes INT CHECK (duration_minutes > 0),
+    calories_burned INT,
+    steps_taken INT CHECK (steps_taken >= 0),
+    FOREIGN KEY (user_id) REFERENCES Users(user_id),
+    FOREIGN KEY (workout_id) REFERENCES Workouts(workout_id)
+);
+
+-- Create NutritionLogs Table
+CREATE TABLE NutritionLogs (
+    log_id INT PRIMARY KEY,
+    user_id INT,
+    log_date DATE NOT NULL,
+    calories_intake INT CHECK (calories_intake >= 0),
+    meal_description TEXT,
+    FOREIGN KEY (user_id) REFERENCES Users(user_id)
+);
+
+-- Create HealthMetrics Table
+CREATE TABLE HealthMetrics (
+    metric_id INT PRIMARY KEY,
+    user_id INT,
+    record_date DATE NOT NULL,
+    weight_kg DECIMAL(5, 2) CHECK (weight_kg > 0),
+    height_cm DECIMAL(5, 2) CHECK (height_cm > 0),
+    heart_rate_bpm INT,
+    sleep_hours DECIMAL(4, 2) CHECK (sleep_hours > 0 AND sleep_hours <= 24),
+    FOREIGN KEY (user_id) REFERENCES Users(user_id)
+);
+
+-- Create Challenges Table
+CREATE TABLE Challenges (
+    challenge_id INT PRIMARY KEY,
+    challenge_name VARCHAR(100) NOT NULL,
+    start_date DATE NOT NULL,
+    end_date DATE NOT NULL,
+    goal VARCHAR(50)
+);
+
+-- Create Leaderboard Table
+CREATE TABLE Leaderboard (
+    leaderboard_id INT PRIMARY KEY,
+    challenge_id INT,
+    user_id INT,
+    score DECIMAL(10, 2),
+    FOREIGN KEY (challenge_id) REFERENCES Challenges(challenge_id),
+    FOREIGN KEY (user_id) REFERENCES Users(user_id)
+);
+
+ALTER TABLE Users ADD FOREIGN KEY (trainer_id) REFERENCES Trainers(trainer_id);-- Insert into Trainers
+INSERT INTO Trainers (trainer_id, name, specialty) VALUES
+(1, 'Alex Johnson', 'Strength Training'),
+(2, 'Maria Rodriguez', 'Yoga & Flexibility'),
+(3, 'David Chen', 'Marathon Training');
+
+-- Insert into Users
+INSERT INTO Users (user_id, username, email, password_hash, birthdate, city, trainer_id) VALUES
+(101, 'john_doe', 'john.d@example.com', 'hash123', '1990-05-15', 'New York', 1),
+(102, 'jane_smith', 'jane.s@example.com', 'hash456', '1985-11-20', 'Los Angeles', 2),
+(103, 'peter_jones', 'peter.j@example.com', 'hash789', '1992-02-28', 'New York', 1),
+(104, 'sara_lee', 'sara.l@example.com', 'hash101', '1998-07-10', 'Chicago', 3),
+(105, 'mike_brown', 'mike.b@example.com', 'hash202', '1980-03-01', 'Los Angeles', 2),
+(106, 'amanda_green', 'amanda.g@example.com', 'hash303', '1995-09-25', 'Boston', NULL);
+
+-- Insert into Subscriptions
+INSERT INTO Subscriptions (subscription_id, user_id, tier, start_date, end_date) VALUES
+(1, 101, 'Premium', '2025-01-01', '2026-01-01'),
+(2, 102, 'Pro', '2025-02-15', '2026-02-15'),
+(3, 103, 'Free', '2024-12-01', '2025-12-01'),
+(4, 104, 'Premium', '2025-03-20', '2026-03-20');
+
+-- Insert into Devices
+INSERT INTO Devices (device_id, user_id, device_type, last_sync_date) VALUES
+(1001, 101, 'FitBit', '2025-09-24 10:00:00'),
+(1002, 102, 'Apple Watch', '2025-09-24 09:30:00'),
+(1003, 103, 'Garmin', '2025-09-01 15:00:00'),
+(1004, 104, 'FitBit', '2025-09-10 11:45:00'),
+(1005, 105, 'Apple Watch', '2025-09-05 08:00:00');
+
+-- Insert into Workouts
+INSERT INTO Workouts (workout_id, trainer_id, workout_name, description, difficulty_level) VALUES
+(201, 1, 'Full Body Blast', 'High-intensity full-body workout.', 4),
+(202, 2, 'Morning Flow Yoga', 'Gentle yoga for beginners.', 1),
+(203, 1, 'Core Crusher', 'Focus on abdominal and core strength.', 3),
+(204, 3, 'Endurance Run', 'Long-distance running plan.', 5),
+(205, 1, 'Quick Abs', 'Short 10-minute ab routine.', 2);
+
+-- Insert into WorkoutSessions
+INSERT INTO WorkoutSessions (session_id, user_id, workout_id, session_date, duration_minutes, calories_burned, steps_taken) VALUES
+(301, 101, 201, '2025-09-20', 45, 450, 6000),
+(302, 102, 202, '2025-09-19', 30, 150, 1500),
+(303, 101, 203, '2025-09-18', 20, 200, 2500),
+(304, 104, 204, '2025-09-17', 90, 800, 15000),
+(305, 101, 201, '2025-09-21', 45, 460, 6100),
+(306, 103, 201, '2025-09-22', 40, 420, 5800),
+(307, 101, 203, '2025-09-23', 25, 220, 2800),
+(308, 104, 204, '2025-09-24', 95, 850, 16000),
+(309, 105, 202, '2025-09-20', 35, 180, 1800),
+(310, 106, 205, '2025-09-24', 10, 100, 1200);
+
+-- Insert into NutritionLogs
+INSERT INTO NutritionLogs (log_id, user_id, log_date, calories_intake, meal_description) VALUES
+(401, 101, '2025-09-20', 2200, 'Breakfast, Lunch, Dinner'),
+(402, 102, '2025-09-19', 1800, 'Salad, Smoothie, Pasta'),
+(403, 104, '2025-09-17', 2500, 'High-carb pre-run meals');
+
+-- Insert into HealthMetrics
+INSERT INTO HealthMetrics (metric_id, user_id, record_date, weight_kg, height_cm, heart_rate_bpm, sleep_hours) VALUES
+(501, 101, '2025-09-01', 75.5, 175.0, 70, 7.5),
+(502, 101, '2025-09-24', 72.0, 175.0, 68, 7.8),
+(503, 102, '2025-09-05', 65.0, 168.0, 72, 8.0),
+(504, 102, '2025-09-24', 65.2, 168.0, 71, 7.9),
+(505, 104, '2025-09-10', 80.0, 180.0, 65, 6.5);
+
+-- Insert into Challenges
+INSERT INTO Challenges (challenge_id, challenge_name, start_date, end_date, goal) VALUES
+(601, 'September Steps Challenge', '2025-09-01', '2025-09-30', 'Total Steps');
+
+-- Insert into Leaderboard
+INSERT INTO Leaderboard (leaderboard_id, challenge_id, user_id, score) VALUES
+(701, 601, 104, 31000.0),
+(702, 601, 101, 14900.0),
+(703, 601, 103, 5800.0);
+-- Display all users
+SELECT * FROM Users;
+
+-- Display all trainers
+SELECT * FROM Trainers;
+
+-- Display all subscriptions
+SELECT * FROM Subscriptions;
+
+-- Display all devices
+SELECT * FROM Devices;
+
+-- Display all workouts
+SELECT * FROM Workouts;
+
+-- Display all workout sessions
+SELECT * FROM WorkoutSessions;
+
+-- Display all nutrition logs
+SELECT * FROM NutritionLogs;
+
+-- Display all health metrics
+SELECT * FROM HealthMetrics;
+
+-- Display all challenges
+SELECT * FROM Challenges;
+
+-- Display all leaderboard entries
+SELECT * FROM Leaderboard;
+SELECT u.username, AVG(ws.steps_taken) AS avg_weekly_steps
+FROM Users u
+JOIN WorkoutSessions ws ON u.user_id = ws.user_id
+GROUP BY u.user_id
+HAVING AVG(ws.steps_taken) > 10000 -- Adjusted for example data, 70,000/7 days is 10k
+ORDER BY avg_weekly_steps DESC;
+-- Create Ratings Table
+CREATE TABLE Ratings (
+    rating_id INT PRIMARY KEY,
+    trainer_id INT,
+    user_id INT,
+    rating_value DECIMAL(2,1) CHECK (rating_value BETWEEN 1 AND 5),
+    rating_date DATE NOT NULL,
+    FOREIGN KEY (trainer_id) REFERENCES Trainers(trainer_id),
+    FOREIGN KEY (user_id) REFERENCES Users(user_id)
+);
+
+-- Insert sample ratings
+INSERT INTO Ratings (rating_id, trainer_id, user_id, rating_value, rating_date) VALUES
+(1, 1, 101, 4.8, '2025-09-20'),
+(2, 1, 103, 4.9, '2025-09-21'),
+(3, 2, 102, 4.5, '2025-09-22'),
+(4, 3, 104, 4.7, '2025-09-23');
+
+-- Assuming a Ratings table with columns: rating_id, trainer_id, rating_value
+SELECT t.name, AVG(r.rating_value) AS avg_rating
+FROM Trainers t
+JOIN Ratings r ON t.trainer_id = r.trainer_id
+GROUP BY t.name
+HAVING AVG(r.rating_value) >= 4.7;
+
+SELECT username
+FROM Users
+WHERE user_id NOT IN (
+    SELECT user_id
+    FROM WorkoutSessions
+    WHERE session_date >= CURDATE() - INTERVAL 3 DAY
+);
+
+-- Devices not synced in last 14 days
+SELECT device_type, last_sync_date
+FROM Devices
+WHERE last_sync_date < NOW() - INTERVAL 14 DAY;
+
+-- Top 5 most completed workouts
+SELECT w.workout_name, COUNT(ws.workout_id) AS completion_count
+FROM Workouts w
+JOIN WorkoutSessions ws ON w.workout_id = ws.workout_id
+GROUP BY w.workout_name
+ORDER BY completion_count DESC
+LIMIT 5;
+
+-- Weekly active users by city (last 7 days)
+SELECT u.city, COUNT(DISTINCT ws.user_id) AS weekly_active_users
+FROM Users u
+JOIN WorkoutSessions ws ON u.user_id = ws.user_id
+WHERE ws.session_date >= CURDATE() - INTERVAL 7 DAY
+GROUP BY u.city;
+
+-- Users with >5% weight change within 31 days
+SELECT DISTINCT u.username
+FROM HealthMetrics h1
+JOIN HealthMetrics h2 
+    ON h1.user_id = h2.user_id 
+   AND h1.metric_id <> h2.metric_id
+JOIN Users u ON u.user_id = h1.user_id
+WHERE ABS(DATEDIFF(h2.record_date, h1.record_date)) <= 31
+  AND (ABS(h1.weight_kg - h2.weight_kg) / h1.weight_kg) > 0.05;
+-- Leaderboard for September Steps Challenge (active period only)
+SELECT u.username, l.score
+FROM Leaderboard l
+JOIN Users u ON l.user_id = u.user_id
+JOIN Challenges c ON l.challenge_id = c.challenge_id
+WHERE c.challenge_name = 'September Steps Challenge'
+  AND CURDATE() BETWEEN c.start_date AND c.end_date
+ORDER BY l.score DESC
+LIMIT 10;
+
+-- Subscription revenue estimation
+SELECT tier,
+       COUNT(*) *
+       CASE tier
+           WHEN 'Premium' THEN 10.00
+           WHEN 'Pro' THEN 25.00
+           ELSE 0.00
+       END AS total_revenue
+FROM Subscriptions
+GROUP BY tier;
+
+-- Premium users with <3 workouts in last 30 days
+SELECT u.username
+FROM Users u
+JOIN Subscriptions s ON u.user_id = s.user_id
+WHERE s.tier = 'Premium'
+  AND (
+      SELECT COUNT(*)
+      FROM WorkoutSessions ws
+      WHERE ws.user_id = u.user_id
+        AND ws.session_date >= CURDATE() - INTERVAL 30 DAY
+  ) < 3;
+
+-- User Dashboard view
+-- Drop the view if it exists
+
+
+-- Create the dashboard view
+DROP VIEW IF EXISTS User_Dashboard;
+
+CREATE VIEW User_Dashboard AS
+SELECT
+    u.username,
+    COALESCE(AVG(CASE 
+                   WHEN ws.session_date >= CURDATE() - INTERVAL 7 DAY 
+                   THEN ws.steps_taken 
+                 END), 0) AS avg_weekly_steps,
+    COALESCE(AVG(hm.sleep_hours), 0) AS avg_sleep_hours,
+    CASE
+        WHEN MAX(s.end_date) IS NOT NULL AND MAX(s.end_date) >= CURDATE() THEN 'Active'
+        ELSE 'Inactive'
+    END AS subscription_status
+FROM Users u
+LEFT JOIN WorkoutSessions ws ON u.user_id = ws.user_id
+LEFT JOIN HealthMetrics hm ON u.user_id = hm.user_id
+LEFT JOIN Subscriptions s ON u.user_id = s.user_id
+GROUP BY u.user_id, u.username;
+
+
+
+
+-- Premium users with >100000 steps in last 30 days
+SELECT u.username
+FROM Users u
+JOIN Subscriptions s ON u.user_id = s.user_id
+JOIN WorkoutSessions ws ON u.user_id = ws.user_id
+WHERE s.tier = 'Premium'
+  AND ws.session_date >= CURDATE() - INTERVAL 30 DAY
+GROUP BY u.username
+HAVING SUM(ws.steps_taken) > 100000;
+
+SELECT u.username
+FROM Users u
+JOIN Subscriptions s ON u.user_id = s.user_id
+JOIN WorkoutSessions ws ON u.user_id = ws.user_id
+WHERE s.tier = 'Premium'
+  AND ws.session_date >= CURDATE() - INTERVAL 30 DAY
+GROUP BY u.user_id, u.username
+HAVING SUM(ws.steps_taken) > 100000;
+
+SELECT 
+    YEARWEEK(ws.session_date, 3) AS year_week,
+    u.city,
+    COUNT(DISTINCT ws.user_id) AS active_users
+FROM WorkoutSessions ws
+JOIN Users u ON ws.user_id = u.user_id
+GROUP BY YEARWEEK(ws.session_date, 3), u.city
+ORDER BY year_week DESC, u.city;
+
+SELECT 
+    w.workout_id, 
+    w.workout_name, 
+    COUNT(ws.session_id) AS total_sessions
+FROM Workouts w
+LEFT JOIN WorkoutSessions ws ON w.workout_id = ws.workout_id
+GROUP BY w.workout_id, w.workout_name
+ORDER BY total_sessions DESC
+LIMIT 5;
+
+SELECT 
+    u.user_id, 
+    u.username,
+    ROUND(AVG(h.weight_kg), 2) AS avg_weight,
+    ROUND(AVG(h.heart_rate_bpm), 2) AS avg_heart_rate,
+    ROUND(AVG(h.sleep_hours), 2) AS avg_sleep_hours
+FROM Users u
+JOIN HealthMetrics h ON u.user_id = h.user_id
+GROUP BY u.user_id, u.username
+ORDER BY u.user_id;
+
+SELECT 
+    tier, 
+    COUNT(*) AS subscribers,
+    COUNT(*) * CASE tier
+                  WHEN 'Premium' THEN 10
+                  WHEN 'Pro' THEN 25
+                  ELSE 0
+               END AS estimated_revenue
+FROM Subscriptions
+GROUP BY tier
+ORDER BY subscribers DESC;
